@@ -1,0 +1,16 @@
+{
+ "train_v2_rows": 4000,
+ "messy_rows": 2500,
+ "v1_style_rows": 1500,
+ "test_wild_rows": 300,
+ "wild_by_lang": {
+  "en": 105,
+  "hinglish": 104,
+  "hi": 91
+ },
+ "wild_by_rate_type": {
+  "reducing_annual": 155,
+  "flat_monthly": 92,
+  "flat_annual": 53
+ }
+}
