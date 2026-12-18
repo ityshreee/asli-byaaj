@@ -27,6 +27,16 @@ Then pass the JSON to `apr_engine.compute(Loan(**terms))` or `asli_pipeline.expl
 ## Results (our scorer, `evaluate_extract.py`; greedy decoding)
 All numbers below were produced by `kaggle_eval_v2.py`. The baseline is the untuned base model with the schema instruction and 2 few-shot examples.
 
+**Expanded out-of-generator hand-written offers (`test_hand2.jsonl`, n=40: EN / HI / Hinglish, written outside our generator)**
+
+| | valid JSON | all fields exact | APR within 0.5pp (95% CI) | MAE pp | band acc | net exact |
+|---|---|---|---|---|---|---|
+| base + few-shot | 97.5% | 45.0% | 67.5% (52.0-79.9) | 2.29 | 87.5% | 57.5% |
+| **this adapter** | 97.5% | **87.5%** | **95.0% (83.5-98.6)** | **0.04** | **97.5%** | **95.0%** |
+
+- Per language (APR within 0.5pp): `en` 64.3 → **92.9**, `hi` 76.9 → **92.3**, `hinglish` 61.5 → **100.0**
+- Per loan type (APR within 0.5pp): `flat_annual` 66.7 → **100.0**, `flat_monthly` 64.3 → **92.9**, `reducing_annual` 70.0 → **95.0**
+
 **Held-out sets from our generator (n=400: 100 each of test_in, test_template, test_stress, test_wild; test_wild uses layouts unseen in training)**
 
 | | valid JSON | all fields exact | APR within 0.5pp (95% CI) | MAE pp | band acc | net exact |
@@ -36,7 +46,7 @@ All numbers below were produced by `kaggle_eval_v2.py`. The baseline is the untu
 
 Base per loan type (APR within 0.5pp): flat_annual 69.5, flat_monthly 57.4, reducing 78.6. Adapter: 100 on all three; 100 on en / hi / hinglish.
 
-**Hand-written offers outside our generator (n=19, small; written by the author with AI assistance, truth computed by the APR engine)**
+**Initial hand-written offers outside our generator (n=19, small; written by the author with AI assistance, truth computed by the APR engine)**
 
 | | valid JSON | all fields exact | APR within 0.5pp (95% CI) | MAE pp | band acc | net exact |
 |---|---|---|---|---|---|---|
@@ -44,7 +54,7 @@ Base per loan type (APR within 0.5pp): flat_annual 69.5, flat_monthly 57.4, redu
 | **this adapter** | 94.7% | 89.5% | 89.5% (68.6-97.1) | 1.80 | 84.2% | 94.7% |
 
 ## Limitations (please read)
-- The 400-row result is on **synthetic data from our own generator**; training loss reached about 0, so the model has learned this task family very well. The 19 hand-written offers are the only out-of-generator check: 89.5%, one invalid-JSON output, wide confidence interval, band accuracy lower than the base model. Expect lower accuracy on real lender messages.
+- The 400-row result is on **synthetic data from our own generator**; training loss reached about 0, so the model has learned this task family very well. The hand-written out-of-generator sets (`test_hand.jsonl`, n=19, and `test_hand2.jsonl`, n=40) are synthetic messages written outside the generator rather than scraped live lender PDFs; expect lower accuracy on real lender messages.
 - Scope: monthly EMIs, upfront charges only. No moratorium, prepayment, late fees, floating rates or irregular schedules.
 - Verdict bands (<12 low, 12-24 moderate, 24-36 high, 36-60 very high, >=60 extreme) and "18% GST on the fee only when stated as extra" are **our own choices, not RBI rules**.
 - Not financial advice. Check the lender's Key Facts Statement.
@@ -61,4 +71,7 @@ Qwen3.5-2B, LoRA r=16 alpha=32 on all attention and MLP projections of the langu
 - The platform's on-dataset win rate is not used as a result; held-out win rate is locked on our plan.
 
 ## Files / reproduce
-GitHub: {GITHUB_URL}. Data: {KAGGLE_DATA_URL}. Rebuild data with `generator.py` / `generator_v2.py`, verify with `verify_dataset.py`, score with `evaluate_extract.py` (`--selftest` gives 100% on gold).
+GitHub: https://github.com/ityshreee/asli-byaaj
+Data: https://www.kaggle.com/datasets/ityshree/asli-byaaj-loan-data
+Eval notebook: https://www.kaggle.com/code/ityshree/notebook86fce1f874
+Rebuild data with `generator.py` / `generator_v2.py`, verify with `verify_dataset.py`, score with `evaluate_extract.py` (`--selftest` gives 100% on gold).
